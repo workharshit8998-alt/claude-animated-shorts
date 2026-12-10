@@ -5,8 +5,10 @@
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts GallopingGertieShort out/still.png --frame=120",
-    "render": "remotion render src/index.ts GallopingGertieShort out/galloping-gertie.mp4 --codec=h264",
-    "typecheck": "tsc --noEmit"
+    "render": "npm run render:preview",
+    "typecheck": "tsc --noEmit",
+    "render:preview": "remotion render src/index.ts GallopingGertieShort out/galloping-gertie-preview.mp4 --codec=h264 --crf=28 --scale=0.5 --concurrency=2 --gl=swangle",
+    "render:2k": "remotion render src/index.ts GallopingGertieShort out/galloping-gertie.mp4 --codec=h264 --crf=16 --scale=1 --concurrency=2 --gl=swangle"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

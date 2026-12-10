@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.signal import butter, sosfilt
+from scipy.ndimage import gaussian_filter1d
 
 SR = 48_000
 
@@ -31,9 +32,8 @@ def main() -> None:
 
     # Slow gust envelope; deliberately restrained so it remains a placeholder bed.
     control_n = max(8, round(args.duration * 3))
-    control = rng.uniform(0.35, 1.0, control_n)
+    control = gaussian_filter1d(rng.uniform(0.35, 1.0, control_n), sigma=2.0)
     gust = np.interp(np.linspace(0, control_n - 1, n), np.arange(control_n), control)
-    gust = np.convolve(gust, np.ones(48_000) / 48_000, mode="same")
     gust = 0.55 + 0.45 * gust / max(float(gust.max()), 1e-9)
 
     wind = band_noise(rng, n, 90, 1100) * gust

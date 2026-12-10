@@ -1,15 +1,31 @@
-name: Galloping Gertie checks
+name: Galloping Gertie — MP4 render
 
 on:
   push:
     paths:
       - "projects/galloping-gertie/**"
+      - "templates/scripts/short_qa.py"
+      - "scripts/mux_video_audio.py"
       - ".github/workflows/galloping-gertie.yml"
   pull_request:
     paths:
       - "projects/galloping-gertie/**"
+      - "templates/scripts/short_qa.py"
+      - "scripts/mux_video_audio.py"
       - ".github/workflows/galloping-gertie.yml"
   workflow_dispatch:
+    inputs:
+      quality:
+        description: Preview first; 2k creates the 1440x2560 final export
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - 2k
+
+permissions:
+  contents: read
 
 jobs:
   typecheck:
@@ -22,12 +38,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - run: npm run typecheck
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
 
-  preview-render:
+  render:
     needs: typecheck
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      QUALITY: ${{ inputs.quality || 'preview' }}
+      LIBGL_ALWAYS_SOFTWARE: "1"
     defaults:
       run:
         working-directory: projects/galloping-gertie
@@ -36,11 +58,67 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - name: Render compressed preview
-        run: npm run render -- --scale=0.5 --crf=28
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: galloping-gertie-preview
-          path: projects/galloping-gertie/out/galloping-gertie.mp4
+          python-version: "3.11"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Python QA and audio dependencies
+        run: python -m pip install --upgrade pip numpy scipy pillow
+      - name: Prepare output
+        run: mkdir -p out
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+      - name: Select render scale
+        shell: bash
+        run: |
+          if [[ "$QUALITY" == "2k" ]]; then
+            echo "RENDER_SCALE=1" >> "$GITHUB_ENV"
+            echo "RENDER_CRF=16" >> "$GITHUB_ENV"
+          else
+            echo "RENDER_SCALE=0.5" >> "$GITHUB_ENV"
+            echo "RENDER_CRF=28" >> "$GITHUB_ENV"
+          fi
+      - name: Render Galloping Gertie
+        run: |
+          npx remotion render src/index.ts GallopingGertieShort out/video-silent.mp4 \
+            --codec=h264 --crf="$RENDER_CRF" --scale="$RENDER_SCALE" \
+            --concurrency=2 --gl=swangle
+      - name: Prepare soundtrack
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f audio/mix.wav ]]; then
+            cp audio/mix.wav out/audio.wav
+          elif [[ -f voice/voice.wav || -f voice/words.json ]]; then
+            echo "A raw voice input was found, but the final mix is missing."
+            echo "Create a complete narration + music + SFX mix at audio/mix.wav."
+            exit 1
+          elif [[ "$QUALITY" == "preview" ]]; then
+            python scripts/render_atmosphere.py --output out/audio.wav --duration 60
+          else
+            echo "The 2K final requires a complete 48 kHz soundtrack at audio/mix.wav."
+            exit 1
+          fi
+      - name: Mux and verify audio/video
+        run: |
+          python ../../scripts/mux_video_audio.py \
+            --video out/video-silent.mp4 \
+            --audio out/audio.wav \
+            --output out/final.mp4
+      - name: Run frame and audio QA
+        run: python ../../templates/scripts/short_qa.py out/final.mp4 out/qa
+      - name: Upload MP4 and QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: galloping-gertie-mp4
+          path: |
+            projects/galloping-gertie/out/final.mp4
+            projects/galloping-gertie/out/audio.wav
+            projects/galloping-gertie/out/qa/
           if-no-files-found: error
+          retention-days: 14

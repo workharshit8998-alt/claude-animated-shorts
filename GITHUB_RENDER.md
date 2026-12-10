@@ -1,67 +1,41 @@
-# Render an animated short on GitHub
+# GitHub-hosted Galloping Gertie rendering
 
-This repository can render the existing BridgeShort composition on a GitHub-hosted Linux runner. No desktop, local Chrome installation, or local GPU is required.
+The active Remotion app lives in projects/galloping-gertie. Its composition is GallopingGertieShort, 30 fps, 60 seconds, authored at 1440×2560. GitHub Actions can render it without a local PC, Chrome install, or GPU.
 
-## Run it from an Android phone
+## Run from an Android phone
 
-1. Open this repository on GitHub.
+1. Open the repository on GitHub and switch to the branch containing the Galloping Gertie project.
 2. Tap Actions.
-3. Select Render animated short.
-4. Tap Run workflow.
-5. Choose BridgeShort and preview first. Use 2k only after the preview looks correct.
-6. Open the completed workflow run, scroll to Artifacts, and download animated-short-mp4.
-7. The artifact contains the final MP4 and a QA report.
+3. Select **Galloping Gertie — MP4 render**.
+4. Tap Run workflow and choose preview first.
+5. Open the completed run and download the galloping-gertie-mp4 artifact.
+6. Inspect the MP4 and QA report. For the final export, provide the complete soundtrack described below and run quality 2k.
 
-## Output modes
+## Render modes
 
-| Mode | Resolution | Purpose |
+| Mode | Output | Purpose |
 |---|---:|---|
-| preview | 540×960 | Fast visual check |
+| preview | 720×1280 | Fast visual and timing check |
 | 2k | 1440×2560 | Final vertical export |
 
-The project composition is authored at 1080×1920 and 30 fps. The 2K mode renders at scale 1.3333, H.264 CRF 16, with software WebGL (swangle) and two render workers. Software rendering is slower than a GPU render; the workflow has a generous timeout.
+The composition is already authored at 1440×2560, so the 2K workflow uses scale 1.0, not 1.3333. It uses H.264 CRF 16 and software WebGL. The software renderer can be slower than a desktop GPU.
 
-## Audio behavior
+## Audio requirements
 
-For the built-in BridgeShort sample:
+For a 2K final, add projects/galloping-gertie/audio/mix.wav:
 
-- If both templates/voice/voice.wav and templates/voice/words.json exist, the workflow runs the full voice/music/SFX mixer.
-- If neither exists, it synthesizes original music and synchronized sound effects. This is a complete audio track, but it does not contain narration.
-- If only one narration input exists, the workflow stops with a clear error instead of silently dropping the voice.
+- 48 kHz PCM WAV, stereo, approximately 60 seconds.
+- Complete narration, original music and synchronized SFX.
+- The workflow checks audio/video duration within 0.30 seconds, muxes AAC audio, and verifies that the MP4 contains both streams.
 
-For another composition, commit a finished, duration-matched audio/mix.wav. The workflow muxes that WAV with the rendered video and refuses duration mismatches greater than 0.30 seconds.
+The preview workflow generates a temporary wind-and-water ambience only when no soundtrack or raw narration inputs exist. It has no narration and is not a finished soundtrack. If a raw voice file or word-timing file exists without the final mix, the workflow stops rather than silently dropping the voice.
 
-### Voice timing format
+See projects/galloping-gertie/audio/README.md and projects/galloping-gertie/voice/README.md.
 
-Use 48 kHz PCM WAV narration and a JSON array of word timings:
+## Quality checks
 
-~~~json
-[
-  {"w": "First", "s": 0.00, "e": 0.20},
-  {"w": "word", "s": 0.21, "e": 0.46}
-]
-~~~
+Every render runs TypeScript checking, then frame/audio QA on the final muxed MP4. The artifact includes final.mp4, audio.wav and the QA report. The QA checks dimensions, frame motion, black/white frames, frozen spans, pop frames and audio loudness/silence.
 
-The s and e values are start/end seconds. Keep the file private if it contains a personal voice recording; this repository is public.
+## Skill and visual status
 
-## Optional scene assets
-
-The bridge scene can render without optional Kenney GLBs. To add them, place the expected .glb files in public/bridge/kenney/ (see that folder's README). The workflow creates the directory but does not download third-party assets or guess their source.
-
-## Local commands (optional)
-
-~~~bash
-npm install
-npx remotion browser ensure
-npm run render:bridge:preview
-npm run render:bridge:2k
-~~~
-
-For the audio fallback:
-
-~~~bash
-python -m pip install numpy scipy
-python scripts/render_instrumental.py
-~~~
-
-The GitHub workflow also installs FFmpeg and runs frame/audio QA after muxing.
+The repository-root SKILL.md is the canonical production specification. GitHub Copilot, Claude Code and Gemini skill entry points reference it. The current Galloping Gertie scene is a procedural first pass; the full measured ink/DOF/grade look and polished character cards still require visual iteration. Do not treat a successful render as proof that the art direction is finished.

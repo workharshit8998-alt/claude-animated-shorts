@@ -83,6 +83,19 @@ jobs:
             echo "RENDER_SCALE=0.5" >> "$GITHUB_ENV"
             echo "RENDER_CRF=28" >> "$GITHUB_ENV"
           fi
+      - name: Validate final soundtrack before 2K render
+        shell: bash
+        run: |
+          if [[ "$QUALITY" == "2k" && ! -f audio/mix.wav ]]; then
+            echo "The 2K final requires a complete 48 kHz soundtrack at audio/mix.wav."
+            exit 1
+          fi
+          if [[ -f voice/voice.wav || -f voice/words.json ]]; then
+            if [[ ! -f audio/mix.wav ]]; then
+              echo "A raw voice input exists, but audio/mix.wav is missing."
+              exit 1
+            fi
+          fi
       - name: Render Galloping Gertie
         run: |
           npx remotion render src/index.ts GallopingGertieShort out/video-silent.mp4 \

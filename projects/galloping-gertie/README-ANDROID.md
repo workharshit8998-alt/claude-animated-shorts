@@ -1,10 +1,15 @@
-# Run from Android using GitHub Codespaces
+# Render Galloping Gertie from Android
 
-1. Open this repository branch in GitHub.
-2. Open the `projects/galloping-gertie` folder.
-3. Use GitHub Codespaces (Create codespace on this branch), if enabled for your account.
-4. In the terminal: `cd projects/galloping-gertie && npm install`
-5. Preview: `npm run dev -- --host 0.0.0.0` (forward port 3000 in Codespaces).
-6. Render: `npm run render`
+You do not need GitHub Codespaces or a PC for the hosted render.
 
-This scaffold is an initial procedural Three.js scene, not yet the finished reference-skill look. It still needs the source template's full ink/DOF/grade post-processing, proper character billboard implementation, scene-by-scene camera choreography, narration audio, timing alignment and QA. The canvas-based character cards use browser CanvasTexture and require a browser/WebGL rendering environment; they do not render in GitHub's file preview.
+1. Open the repository on GitHub.
+2. Switch to the branch containing the Galloping Gertie project.
+3. Tap Actions.
+4. Select Galloping Gertie — MP4 render.
+5. Tap Run workflow and choose preview.
+6. Wait for the workflow to finish.
+7. Open the run's Artifacts section and download galloping-gertie-mp4.
+
+The preview includes a temporary wind/water atmosphere if you have not added a soundtrack. It does not contain narration. For the 1440×2560 final, add a complete 48 kHz narration/music/SFX mix at projects/galloping-gertie/audio/mix.wav and run quality 2k.
+
+See the repository-root GITHUB_RENDER.md for details.

@@ -1,33 +1,56 @@
 # Claude Animated Shorts
 
-The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.
+A reusable production skill and Remotion project for original vertical cartoon stories: flat 2D characters in a colourful 3D world, painted environments, ink outlines, cinematic camera movement, depth of field, original narration, music and sound effects.
 
-It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
+The repository contains the canonical production skill, a proven BridgeShort visual template, and the active Galloping Gertie Remotion project.
 
-Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broughton bridge.
+## Render Galloping Gertie from an Android phone
 
-## What's inside
-| Path | What it is |
+1. Open this repository on GitHub and switch to the branch containing the Galloping Gertie project.
+2. Tap Actions.
+3. Select **Galloping Gertie — MP4 render**.
+4. Tap Run workflow and choose preview first.
+5. When the run completes, download the galloping-gertie-mp4 artifact.
+6. Inspect the MP4 and QA report. For the final 1440×2560 export, add a complete narration/music/SFX mix at projects/galloping-gertie/audio/mix.wav and run quality 2k.
+
+The preview automatically creates a temporary wind-and-water atmosphere if no mix is supplied. That fallback has **no narration** and is not the final soundtrack. A 2K final requires the complete mixed audio file.
+
+Full instructions: [GITHUB_RENDER.md](GITHUB_RENDER.md).
+
+## Galloping Gertie project
+
+The active project is in projects/galloping-gertie/. Its story draft, character direction, shot plan, Remotion scene, typecheck configuration and Android guide are kept separate from the root skill template.
+
+Current scene status: procedural 3D bridge, camera movement and basic 2D character cards are implemented. The complete measured ink/DOF/grade treatment and final character-card polish still need visual iteration. Do not describe the current first-pass scene as a finished style match.
+
+## What's included
+
+| Path | Purpose |
 |---|---|
-| `SKILL.md` | The skill: the full pipeline, every rule, every fix, and the final look values |
-| `templates/bridge/` | The full source of the bridge short: world, characters, ink, lens blur, grade, story/camera |
-| `templates/audio/` | The synthesized sound: SFX, march music, the mix with ducking and loudness |
-| `templates/scripts/` | Stills, side-by-side sheets, shot merge and frame-by-frame QA helpers |
-| `references/STYLE_BIBLE.md` | The script and visual formula measured from 20 reference shorts |
-| `references/reports/` | Seven measured reports: motion, depth, textures, characters, lighting, outlines, grade |
-| `references/frames/` | 38 full-size reference frames (540x960) to compare your frames against |
-| `references/sheets/` | 20 contact sheets, one per reference short, 60 frames each (1,200 frames) |
+| SKILL.md | Canonical full production skill |
+| templates/bridge/ | Proven 3D world, character, lighting, camera and post-processing reference |
+| templates/audio/ | Procedural audio modules and the bridge-specific voice mixer |
+| projects/galloping-gertie/ | Active Remotion project |
+| references/ | Style bible, measured visual reports and reference frames |
+| .github/skills/ | GitHub Copilot skill entry point |
+| .claude/skills/ | Claude Code skill entry point |
+| .gemini/skills/ | Gemini CLI skill entry point |
+| GITHUB_RENDER.md | Phone-first GitHub Actions guide |
 
-## Install
-1. Copy this folder to `~/.claude/skills/cartoon-3d-short/` (clone it there, or download the ZIP).
-2. You need [Remotion](https://www.remotion.dev/) with `@remotion/three`, plus Node, Python 3 and ffmpeg.
-3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
+## Local development
 
-Claude then follows `SKILL.md`: topic and facts, then script, then voice, then the shot plan in `story.ts`, then stills, then renders. Agents check your frames against the reports and the frames, and you get the final 2K render and sound mix.
+Requires Node.js 20+, Python 3.11+, FFmpeg and a Remotion-compatible browser.
 
-## Notes
-- Set `REMOTION_TMP` to a folder on a big drive. Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder.
-- Story, characters and voice should always be your own. Use the references for the look, not the content.
+~~~bash
+cd projects/galloping-gertie
+npm install
+npm run typecheck
+npm run render:preview
+npm run render:2k
+~~~
 
-## License
-The code and docs are MIT (see `LICENSE`). The reference frames are included for style study only.
+The GitHub Actions renderer uses software WebGL and may take longer than a desktop GPU render. Always inspect a preview before starting a 2K render.
+
+## Originality and license
+
+Create original stories, characters, narration and shots. Reference material is for visual study only; do not republish private reference clips or reproduce their content. Source code and documentation are MIT-licensed.

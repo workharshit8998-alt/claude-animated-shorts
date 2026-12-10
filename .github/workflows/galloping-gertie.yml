@@ -24,6 +24,10 @@ on:
           - preview
           - 2k
 
+concurrency:
+  group: galloping-gertie-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
